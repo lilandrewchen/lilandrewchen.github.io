@@ -7,14 +7,17 @@ type ParsedValue = {
   num: number;
   suffix: string;
   decimals: number;
+  grouped: boolean;
 };
 
 function parse(value: string): ParsedValue | null {
-  const match = value.match(/^([^\d\-+.]*)(-?\+?\d+(?:\.\d+)?)(.*)$/);
+  const match = value.match(/^([^\d\-+.]*)(-?\+?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\+?\d+(?:\.\d+)?)(.*)$/);
   if (!match) return null;
-  const [, prefix, numStr, suffix] = match;
+  const [, prefix, rawNum, suffix] = match;
+  const grouped = rawNum.includes(",");
+  const numStr = rawNum.replace(/,/g, "");
   const decimals = (numStr.split(".")[1] ?? "").length;
-  return { prefix: prefix ?? "", num: parseFloat(numStr), suffix, decimals };
+  return { prefix: prefix ?? "", num: parseFloat(numStr), suffix, decimals, grouped };
 }
 
 function ease(t: number) {
@@ -23,13 +26,17 @@ function ease(t: number) {
 
 function animate(el: HTMLElement, parsed: ParsedValue, duration = 1400) {
   const start = performance.now();
-  const { prefix, num, suffix, decimals } = parsed;
+  const { prefix, num, suffix, decimals, grouped } = parsed;
+  const fmt = (n: number) =>
+    grouped
+      ? n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+      : n.toFixed(decimals);
   function frame(now: number) {
     const progress = Math.min(1, (now - start) / duration);
     const current = num * ease(progress);
-    el.textContent = `${prefix}${current.toFixed(decimals)}${suffix}`;
+    el.textContent = `${prefix}${fmt(current)}${suffix}`;
     if (progress < 1) requestAnimationFrame(frame);
-    else el.textContent = `${prefix}${num.toFixed(decimals)}${suffix}`;
+    else el.textContent = `${prefix}${fmt(num)}${suffix}`;
   }
   requestAnimationFrame(frame);
 }

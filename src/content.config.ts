@@ -46,6 +46,9 @@ const works = defineCollection({
         }),
       )
       .optional(),
+    setGallery: z
+      .array(z.object({ src: z.string(), alt: z.string().optional() }))
+      .optional(),
     tools: z.array(z.string()).default([]),
     partners: z.array(z.string()).default([]),
     media: z
