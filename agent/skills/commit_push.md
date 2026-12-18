@@ -119,7 +119,7 @@ git push                    # 預設 push 到 origin/main
 ```
 
 **push 出去 = 1–2 分鐘後上線。** 跟使用者說：
-- 部署 URL（看 `astro.config.ts` 的 `site` + `base`，例：`https://lilandrew0203.github.io/<base>/`）
+- 部署 URL（看 `astro.config.ts` 的 `site` + `base`，例：`https://lilandrewchen.github.io/`）
 - 可到 GitHub repo → Actions tab 看 workflow 跑完沒
 - 之後要回退只能用新 commit revert，**不要** `git push --force` 到 main
 

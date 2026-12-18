@@ -215,6 +215,7 @@ npm run build    # 確保沒有 schema 錯誤（content collection 會做型別�
 3. 修改 `astro.config.ts` 的 `site` / `base`：
    - 部署到 `<username>.github.io`（user/org root）：`site: "https://<user>.github.io"`, `base: "/"`
    - 部署到 `<username>.github.io/<repo>`：`site: "https://<user>.github.io"`, `base: "/<repo>"`
+   - 本 repo 目前採用：`site: "https://lilandrewchen.github.io"`, `base: "/"`
 4. 之後每次 push 到 `main`，Actions 會自動 build + deploy
 
 ---

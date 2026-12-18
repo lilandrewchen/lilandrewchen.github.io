@@ -9,12 +9,14 @@
 
 > 沒概念的話**選 B**。彈性大，主站 slot 留給未來。下文以 B 為主，A 的差異會標出來。
 
+> **本 repo 目前採用「情境 A 主站」**：repo `lilandrewchen.github.io`、網址 `https://lilandrewchen.github.io/`、`base: "/"`。
+
 ---
 
 ## Step 0. 確認本機都 OK
 
 ```bash
-cd /Users/jesseyou/Desktop/lang/20260514/portfolio
+cd /Users/jesseyou/Desktop/lilandrewchen.github.io
 npm run build
 ```
 
@@ -26,7 +28,7 @@ npm run build
 
 1. 到 https://github.com/new
 2. **Repository name**：
-   - 情境 A：`<你的 username>.github.io`（例如 `jesseyou.github.io`）
+   - 情境 A：`<你的 username>.github.io`（例如 `lilandrewchen.github.io`）
    - 情境 B：`portfolio`（或任何你喜歡的名字，記下來）
 3. **Public**（GitHub Pages 對 free plan 只支援 public repo；Pro 才可以 private）
 4. **不要**勾 README / .gitignore / license（我們本機已經有了，初始化反而會撞 commit）

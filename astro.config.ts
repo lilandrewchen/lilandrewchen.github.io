@@ -3,9 +3,9 @@ import tailwindcss from "@tailwindcss/vite";
 
 // 部署到 GitHub Pages — 主站（user root）配置：
 //   repo 名稱必須是 <username>.github.io
-//   網址：https://lilandrew0203.github.io/
+//   網址：https://lilandrewchen.github.io/
 export default defineConfig({
-  site: "https://lilandrew0203.github.io",
+  site: "https://lilandrewchen.github.io",
   base: "/",
   output: "static",
   trailingSlash: "ignore",

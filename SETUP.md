@@ -150,6 +150,8 @@ npm run preview
 
 詳細步驟看 [`DEPLOY.md`](./DEPLOY.md)。極簡版：
 
+> 註：本 repo 實際採用 user-root 主站設定（repo `lilandrewchen.github.io`、`base: "/"`），詳見 [`DEPLOY.md`](./DEPLOY.md)。下方為通用範例。
+
 ```bash
 # 1. 在 GitHub 開一個 public repo（建議名稱：portfolio）
 # 2. 編輯 astro.config.ts：
