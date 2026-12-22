@@ -1,0 +1,268 @@
+{
+  "aspect": 0.85,
+  "midAspect": 2.75,
+  "runs": {
+    "kb-01": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-01.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-01-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-02": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-02.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-02-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-03": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-03.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-03-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-04": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-04.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-04-mid.webp",
+        "aspect": 2.5
+      }
+    },
+    "kb-05": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-05.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-05-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-06": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-06.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-06-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-07": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-07.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-07-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-08": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-08.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-08-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-09": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-09.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-09-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-10": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-10.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-10-mid.webp",
+        "aspect": 2.5
+      }
+    },
+    "kb-11": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-11.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-11-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-12": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-12.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-12-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-13": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-13.webp"
+    },
+    "kb-14": {
+      "slot": "custom",
+      "hideTop": true,
+      "panels": [
+        {
+          "position": "upper-banner",
+          "texture": "/images/kanban-textures/kb-14-a.webp",
+          "aspect": 3,
+          "widthRatio": 0.99,
+          "lift": 14
+        },
+        {
+          "position": "lower-banner",
+          "texture": "/images/kanban-textures/kb-14-b.webp",
+          "aspect": 2.5,
+          "widthRatio": 0.99,
+          "lift": 2.3
+        }
+      ]
+    },
+    "kb-15": {
+      "slot": "custom",
+      "hideTop": true,
+      "panels": [
+        {
+          "position": "mid-board",
+          "texture": "/images/kanban-textures/kb-15-a.webp",
+          "aspect": 2.85,
+          "widthRatio": 0.95,
+          "lift": 1.93
+        }
+      ]
+    },
+    "kb-16": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-16.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-16-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-17": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-17.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-17-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-18": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-18.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-18-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-19": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-19.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-19-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-20": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-20.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-20-mid.webp",
+        "aspect": 2.45
+      }
+    },
+    "kb-21": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-21.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-21-mid.webp",
+        "aspect": 2.3
+      }
+    },
+    "kb-22": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-22.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-22-mid.webp",
+        "aspect": 2.5
+      }
+    },
+    "kb-23": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-23.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-23-mid.webp",
+        "aspect": 2.5
+      }
+    },
+    "kb-24": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-24.webp",
+      "aspect": 0.98,
+      "mid": {
+        "texture": "/images/kanban-textures/kb-24-mid.webp",
+        "aspect": 2.47
+      },
+      "partner": {
+        "texture": "/images/kanban-textures/kb-25.webp",
+        "aspect": 0.9,
+        "label": "聯名對打 · 另一面看板"
+      }
+    },
+    "kb-25": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-25.webp",
+      "aspect": 0.9,
+      "pairOf": "kb-24"
+    },
+    "kb-26": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-26.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-26-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-27": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-27.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-27-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-28": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-28.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-28-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-29": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-29.webp"
+    },
+    "kb-30": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-30.webp",
+      "mid": {
+        "texture": "/images/kanban-textures/kb-30-mid.webp",
+        "aspect": 2.75
+      }
+    },
+    "kb-31": {
+      "slot": "top",
+      "texture": "/images/kanban-textures/kb-31.webp",
+      "aspect": 0.95,
+      "mid": {
+        "texture": "/images/kanban-textures/kb-31-mid.webp",
+        "aspect": 2.75
+      }
+    }
+  }
+}
