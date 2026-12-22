@@ -11,6 +11,8 @@ concurrency:
 
 permissions:
   contents: write
+  # 推送後用 workflow_dispatch 觸發 Pages 部署（GITHUB_TOKEN 的 push 不會觸發其他 workflow）
+  actions: write
 
 jobs:
   code:
@@ -123,6 +125,14 @@ jobs:
           git pull -q --rebase origin "$TARGET_BRANCH"
           git push -q origin "HEAD:$TARGET_BRANCH"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger GitHub Pages deploy
+        if: steps.push.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAGES_WORKFLOW: ${{ vars.PAGES_WORKFLOW || 'Deploy to GitHub Pages' }}
+        run: gh workflow run "$PAGES_WORKFLOW" --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH"
 
       - name: Notify Discord
         if: always()
