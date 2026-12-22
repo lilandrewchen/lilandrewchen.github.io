@@ -193,7 +193,7 @@ jobs:
             FIELDS="$(jq -n \
               --arg files "$(trunc "$FILES_TEXT" 1000)" \
               --arg commit "\`$SHORT_SHA\` $(trunc "$COMMIT_SUBJECT" 200)" \
-              --arg preview "$PREVIEW_TEXT（部署完成後重新整理即可看到）" \
+              --arg preview "$PREVIEW_TEXT （部署完成後重新整理即可看到）" \
               '[{name:"修改的檔案",value:$files},{name:"Commit",value:$commit},{name:"預覽網址",value:$preview}]')"
           fi
 
