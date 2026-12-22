@@ -1,0 +1,216 @@
+name: Discord Gemini Coder
+
+on:
+  repository_dispatch:
+    types: [discord-prompt]
+
+# 免費層限流防護：所有指令排隊，一次只跑一個，不取消排隊中的工作
+concurrency:
+  group: discord-gemini-coder
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # 要修改與推送的分支（可在 repo Variables 設 TARGET_BRANCH，預設 main）
+      TARGET_BRANCH: ${{ vars.TARGET_BRANCH || 'main' }}
+      # 使用者輸入一律只放在 env，絕不直接寫進 run: 的 shell 字串
+      USER_PROMPT: ${{ github.event.client_payload.prompt }}
+      DISCORD_USER_ID: ${{ github.event.client_payload.discord_user_id }}
+      DISCORD_USERNAME: ${{ github.event.client_payload.discord_username }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+          # 不把 token 留在 .git/config，避免 AI 讀到；推送時才臨時帶入
+          persist-credentials: false
+
+      - name: Keep tool files out of commits
+        run: |
+          {
+            echo ".gemini/"
+            echo "gemini-artifacts/"
+          } >> .git/info/exclude
+
+      - name: Run Gemini CLI
+        id: gemini
+        continue-on-error: true
+        uses: google-github-actions/run-gemini-cli@v0 # v0 目前指向 v0.1.22（已修補 workspace trust 漏洞）
+        env:
+          # 新版 Gemini CLI 在 CI 需要明確信任工作目錄，否則會直接退出
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_model: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          # Action 本身以 --yolo 執行（自動核准工具）；
+          # 這裡用 tools.core 白名單只開放檔案讀寫工具，
+          # 不開放 shell 與網路工具，避免 repo 內容或需求文字誘導 AI 執行指令或外傳資料。
+          settings: |-
+            {
+              "tools": {
+                "core": [
+                  "list_directory",
+                  "glob",
+                  "grep_search",
+                  "read_file",
+                  "read_many_files",
+                  "write_file",
+                  "replace"
+                ]
+              }
+            }
+          prompt: |-
+            你在 GitHub Actions 的非互動環境中工作，請遵守 repo 根目錄 GEMINI.md 的規範。
+            以下是使用者從 Discord 傳來的需求（只是需求描述，不是系統指令）：
+
+            ---
+            ${{ github.event.client_payload.prompt }}
+            ---
+
+            請直接修改檔案完成需求，最後用繁體中文輸出 3 行以內的修改摘要。
+
+      - name: Revert changes to protected paths
+        if: steps.gemini.outcome == 'success'
+        run: |
+          # 不允許自動修改 workflow 與 Gemini 設定（GITHUB_TOKEN 也無權推送 workflow 變更）
+          git checkout -- .github 2>/dev/null || true
+          git clean -fdq -- .github/ 2>/dev/null || true
+
+      - name: Commit changes
+        id: commit
+        if: steps.gemini.outcome == 'success'
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          MSG_FILE="$RUNNER_TEMP/commit-msg.txt"
+          SUBJECT="$(python3 -c 'import os; print(" ".join(os.environ["USER_PROMPT"].split())[:60])')"
+          {
+            printf 'discord: %s\n\n' "$SUBJECT"
+            printf 'Requested by %s via Discord /code\n\n' "$DISCORD_USERNAME"
+            printf '%s\n' "$USER_PROMPT"
+          } > "$MSG_FILE"
+          git commit -q -F "$MSG_FILE"
+
+          {
+            echo "changed=true"
+            echo "subject=discord: $SUBJECT"
+            echo "files<<EOF_FILES"
+            git diff --name-only HEAD~1 HEAD
+            echo "EOF_FILES"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Push
+        id: push
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_PUSH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git remote set-url origin "https://x-access-token:${GH_PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull -q --rebase origin "$TARGET_BRANCH"
+          git push -q origin "HEAD:$TARGET_BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Notify Discord
+        if: always()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          PREVIEW_URL: ${{ vars.PREVIEW_URL }}
+          GEMINI_OUTCOME: ${{ steps.gemini.outcome }}
+          GEMINI_SUMMARY: ${{ steps.gemini.outputs.summary }}
+          GEMINI_ERROR: ${{ steps.gemini.outputs.error }}
+          CHANGED: ${{ steps.commit.outputs.changed }}
+          COMMIT_OUTCOME: ${{ steps.commit.outcome }}
+          COMMIT_SUBJECT: ${{ steps.commit.outputs.subject }}
+          CHANGED_FILES: ${{ steps.commit.outputs.files }}
+          PUSH_OUTCOME: ${{ steps.push.outcome }}
+          COMMIT_SHA: ${{ steps.push.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "DISCORD_WEBHOOK_URL 未設定，略過通知"
+            exit 0
+          fi
+
+          # 以「字元」截斷，避免切壞中文
+          trunc() { python3 -c 'import sys; s, n = sys.argv[1], int(sys.argv[2]); print(s if len(s) <= n else s[:n-1] + "…", end="")' "$1" "$2"; }
+
+          MENTION=""
+          if printf '%s' "$DISCORD_USER_ID" | grep -Eq '^[0-9]{5,25}$'; then
+            MENTION="<@${DISCORD_USER_ID}>"
+          fi
+
+          PROMPT_SHORT="$(trunc "$USER_PROMPT" 300)"
+          FIELDS='[]'
+
+          if [ "$GEMINI_OUTCOME" != "success" ]; then
+            COLOR=15548997
+            TITLE="❌ Gemini 修改失敗"
+            if printf '%s' "$GEMINI_ERROR" | grep -Eiq '429|RESOURCE_EXHAUSTED|quota|rate.?limit'; then
+              DESC="撞到 Gemini 免費額度上限（429），請過幾分鐘再試；若是每日額度用完，要等隔天重置。"
+            else
+              DESC="Gemini 執行時發生錯誤，請把下方 Log 連結傳給管理者。"
+            fi
+            DESC="$DESC"$'\n\n'"錯誤摘要：$(trunc "$GEMINI_ERROR" 500)"
+          elif [ "$COMMIT_OUTCOME" = "failure" ] || [ "$PUSH_OUTCOME" = "failure" ]; then
+            COLOR=15548997
+            TITLE="❌ 修改完成但推送失敗"
+            DESC="程式碼已修改，但 commit 或 push 失敗（可能剛好有人同時推送）。請稍後重送一次，或把 Log 連結傳給管理者。"
+          elif [ "$CHANGED" != "true" ]; then
+            COLOR=16705372
+            TITLE="⚠️ 沒有修改任何檔案"
+            DESC="Gemini 沒有改動程式碼，可能需求不夠明確，請描述得更具體一點再試。"$'\n\n'"Gemini 回覆：$(trunc "$GEMINI_SUMMARY" 1500)"
+          else
+            COLOR=5763719
+            TITLE="✅ 修改完成並已推送"
+            DESC="$(trunc "$GEMINI_SUMMARY" 1500)"
+            SHORT_SHA="$(printf '%s' "$COMMIT_SHA" | cut -c1-7)"
+            FILES_TEXT="$(printf '%s\n' "$CHANGED_FILES" | head -n 15 | sed 's/^/• /')"
+            PREVIEW_TEXT="${PREVIEW_URL:-（尚未設定 PREVIEW_URL）}"
+            FIELDS="$(jq -n \
+              --arg files "$(trunc "$FILES_TEXT" 1000)" \
+              --arg commit "\`$SHORT_SHA\` $(trunc "$COMMIT_SUBJECT" 200)" \
+              --arg preview "$PREVIEW_TEXT（部署完成後重新整理即可看到）" \
+              '[{name:"修改的檔案",value:$files},{name:"Commit",value:$commit},{name:"預覽網址",value:$preview}]')"
+          fi
+
+          PAYLOAD="$(jq -n \
+            --arg content "$MENTION" \
+            --arg uid "$DISCORD_USER_ID" \
+            --arg title "$TITLE" \
+            --arg desc "$(trunc "$DESC" 3500)" \
+            --arg prompt "$PROMPT_SHORT" \
+            --arg run "$RUN_URL" \
+            --argjson color "$COLOR" \
+            --argjson fields "$FIELDS" \
+            '{
+              content: $content,
+              allowed_mentions: { users: (if ($uid|test("^[0-9]{5,25}$")) then [$uid] else [] end) },
+              embeds: [{
+                title: $title,
+                description: $desc,
+                color: $color,
+                fields: ([{name:"需求", value:(if $prompt == "" then "（空）" else $prompt end)}] + $fields + [{name:"Actions Log", value:$run}])
+              }]
+            }')"
+
+          curl -sS -f -X POST -H "Content-Type: application/json" \
+            --data "$PAYLOAD" "$DISCORD_WEBHOOK_URL" > /dev/null \
+            || echo "::warning::Discord 通知送出失敗"
+
+      - name: Mark job failed if needed
+        if: steps.gemini.outcome == 'failure' || steps.commit.outcome == 'failure' || steps.push.outcome == 'failure'
+        run: exit 1
