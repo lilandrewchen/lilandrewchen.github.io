@@ -218,16 +218,18 @@ export function createExplorer(
     const run = runs[index];
     img.src = base + kanbanSrc(run);
     img.alt = "檔期 " + (index + 1) + " 街頭實拍";
+    pressed = false;
     viewer.showModal();
   }
-  viewer
-    .querySelector("button")!
-    .addEventListener("click", () => viewer.close(), { signal });
+  // Ignore the click left over from the tap that opened the viewer; keyboard clicks have detail 0.
   let pressed = false;
-  img.addEventListener("pointerdown", () => (pressed = true), { signal });
-  img.addEventListener("click", () => {
-    if (pressed) img.classList.toggle("zoomed");
+  viewer.addEventListener("pointerdown", () => (pressed = true), { signal });
+  viewer.addEventListener("click", (e) => {
+    const target = e.target as Element;
+    if (e.detail && !pressed) return;
     pressed = false;
+    if (target === img) img.classList.toggle("zoomed");
+    else if (target === viewer || target.closest("button")) viewer.close();
   }, { signal });
   viewer.addEventListener(
     "close",

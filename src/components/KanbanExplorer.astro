@@ -24,8 +24,9 @@
       </div>
     </footer>
     <dialog aria-label="當時實拍">
+      <button class="close">✕ 關閉</button>
       <img alt=""/>
-      <div><button>✕ 回街景</button><a hidden>看案例 ↗</a></div>
+      <div><button>← 回街景</button><a hidden>看案例 ↗</a></div>
     </dialog>
   </dialog>
 </kanban-explorer>
@@ -131,9 +132,12 @@
   p{bottom:125px;padding:8px 14px;pointer-events:none}
   [data-loading] :is(aside,footer,[data-reset]){visibility:hidden}
   dialog dialog{overflow:auto}
+  dialog dialog[open]:not(:has(.zoomed)){display:grid;place-items:center;padding-bottom:88px}
+  dialog dialog button{color:var(--color-accent);border-color:var(--color-accent);font-weight:700}
+  dialog dialog .close{position:fixed;z-index:1;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:0 18px;background:var(--color-accent);color:var(--color-bg);font-size:16px;box-shadow:0 2px 12px #0008}
   dialog dialog div{position:fixed}
   img.zoomed{max-width:none;width:200%;height:auto;cursor:zoom-out}
-  img{cursor:zoom-in;width:100%;height:calc(100% - 88px);object-fit:contain}
+  img{cursor:zoom-in;max-width:100%;max-height:calc(100dvh - 88px)}
   @media(max-width:650px){
     aside{top:72px}
     dialog{font-size:12px}
