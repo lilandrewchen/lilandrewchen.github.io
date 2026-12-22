@@ -71,6 +71,7 @@
         try{
           ({createExplorer}=await import('../scripts/kanban/scene'));
         }catch(error){
+          if(signal.aborted)return;
           console.error(error);
           // Usually a stale page after a redeploy: the hashed chunk it points at is gone.
           // Reload once and reopen the 3D view automatically.
@@ -100,7 +101,7 @@
       };
       // Deep link / post-reload reopen: /works/#street-3d
       if(location.hash==='#'+HASH){
-        history.replaceState(null,'',location.pathname+location.search);
+        history.replaceState(history.state,'',location.pathname+location.search);
         button.click();
       }
     }

@@ -223,9 +223,12 @@ export function createExplorer(
   viewer
     .querySelector("button")!
     .addEventListener("click", () => viewer.close(), { signal });
-  img.addEventListener("click", () => img.classList.toggle("zoomed"), {
-    signal,
-  });
+  let pressed = false;
+  img.addEventListener("pointerdown", () => (pressed = true), { signal });
+  img.addEventListener("click", () => {
+    if (pressed) img.classList.toggle("zoomed");
+    pressed = false;
+  }, { signal });
   viewer.addEventListener(
     "close",
     () => {
@@ -422,7 +425,7 @@ export function createExplorer(
   range.addEventListener("input", () => void show(Number(range.value) - 1), {
     signal,
   });
-  dialog.addEventListener(
+  window.addEventListener(
     "keydown",
     (e) => {
       if (viewer.open || e.altKey || e.ctrlKey || e.metaKey) return;
