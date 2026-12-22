@@ -108,6 +108,7 @@ const images = [
 </BaseLayout>
 
 <script>
+  // 綁在 document 上：ClientRouter 換頁會換掉 DOM，但這支 script 只會執行一次。
   function closeLightbox() {
     const lightbox = document.getElementById("lightbox");
     if (!lightbox) return;
@@ -116,29 +117,21 @@ const images = [
     (document.getElementById("lightbox-img") as HTMLImageElement).src = "";
   }
 
-  // ClientRouter 換頁後 DOM 會換新，每次進到這頁都要重新綁定。
-  document.addEventListener("astro:page-load", () => {
-    const lightbox = document.getElementById("lightbox");
-    if (!lightbox) return;
-    const lbImg = document.getElementById("lightbox-img") as HTMLImageElement;
-    const lbCaption = document.getElementById("lightbox-caption")!;
-
-    document.querySelectorAll<HTMLButtonElement>(".gallery-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        lbImg.src = btn.dataset.src!;
-        lbImg.alt = btn.dataset.caption!;
-        lbCaption.textContent = btn.dataset.caption!;
-        lightbox.classList.remove("hidden");
-        lightbox.classList.add("flex");
-      });
-    });
-
-    document.getElementById("lightbox-close")!.addEventListener("click", closeLightbox);
-    lightbox.addEventListener("click", (e) => {
-      if (e.target === lightbox) closeLightbox();
-    });
+  document.addEventListener("click", (e) => {
+    const target = e.target as Element;
+    const item = target.closest<HTMLButtonElement>(".gallery-item");
+    if (item) {
+      const lightbox = document.getElementById("lightbox")!;
+      const lbImg = document.getElementById("lightbox-img") as HTMLImageElement;
+      lbImg.src = item.dataset.src!;
+      lbImg.alt = item.dataset.caption!;
+      document.getElementById("lightbox-caption")!.textContent = item.dataset.caption!;
+      lightbox.classList.remove("hidden");
+      lightbox.classList.add("flex");
+    } else if (target.id === "lightbox" || target.closest("#lightbox-close")) {
+      closeLightbox();
+    }
   });
-
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeLightbox();
   });

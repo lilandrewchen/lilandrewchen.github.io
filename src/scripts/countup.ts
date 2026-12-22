@@ -71,3 +71,5 @@ if (document.readyState === "loading") {
 } else {
   init();
 }
+// ClientRouter 換頁後 DOM 會換新，重新觀察新的數字。
+document.addEventListener("astro:after-swap", init);

@@ -362,32 +362,34 @@ const kpis = data.kpis;
   <script>
     import "../../scripts/countup.ts";
 
-    const lb = document.getElementById("slug-lightbox")!;
-    const lbImg = document.getElementById("slug-lightbox-img") as HTMLImageElement;
-    const lbClose = document.getElementById("slug-lightbox-close")!;
-    const lbLink = document.getElementById("slug-lightbox-link") as HTMLAnchorElement;
+    // 綁在 document 上：ClientRouter 換頁會換掉 DOM，但這支 script 只會執行一次。
+    function closeLb() {
+      const lb = document.getElementById("slug-lightbox");
+      if (!lb) return;
+      lb.classList.add("hidden");
+      lb.classList.remove("flex");
+      (document.getElementById("slug-lightbox-img") as HTMLImageElement).src = "";
+      document.getElementById("slug-lightbox-link")!.classList.add("hidden");
+    }
 
-    document.querySelectorAll<HTMLImageElement>(".lightbox-trigger").forEach((img) => {
-      img.addEventListener("click", () => {
+    document.addEventListener("click", (e) => {
+      const target = e.target as Element;
+      const img = target.closest<HTMLImageElement>(".lightbox-trigger");
+      if (img) {
+        const lb = document.getElementById("slug-lightbox")!;
+        const lbImg = document.getElementById("slug-lightbox-img") as HTMLImageElement;
+        const lbLink = document.getElementById("slug-lightbox-link") as HTMLAnchorElement;
         lbImg.src = img.dataset.src ?? img.src;
         lbImg.alt = img.alt;
         const url = img.dataset.url ?? "";
-        if (url) { lbLink.href = url; lbLink.classList.remove("hidden"); }
-        else { lbLink.classList.add("hidden"); }
+        if (url) lbLink.href = url;
+        lbLink.classList.toggle("hidden", !url);
         lb.classList.remove("hidden");
         lb.classList.add("flex");
-      });
+      } else if (target.id === "slug-lightbox" || target.closest("#slug-lightbox-close")) {
+        closeLb();
+      }
     });
-
-    function closeLb() {
-      lb.classList.add("hidden");
-      lb.classList.remove("flex");
-      lbImg.src = "";
-      lbLink.classList.add("hidden");
-    }
-
-    lbClose.addEventListener("click", closeLb);
-    lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
   </script>
 </BaseLayout>

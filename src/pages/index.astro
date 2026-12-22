@@ -297,10 +297,13 @@ const subsections = (mainJob.subsections ?? []) as {
   <script>
     import "../scripts/countup.ts";
 
-    const el = document.getElementById("hero-tagline");
-    if (el) {
+    function initTagline() {
+      const el = document.getElementById("hero-tagline");
+      if (!el) return;
       el.addEventListener("mouseenter", () => { el.textContent = el.dataset.hover!; });
       el.addEventListener("mouseleave", () => { el.textContent = el.dataset.default!; });
     }
+    initTagline();
+    document.addEventListener("astro:after-swap", initTagline);
   </script>
 </BaseLayout>
