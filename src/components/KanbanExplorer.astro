@@ -1,0 +1,150 @@
+<kanban-explorer>
+  <button class="launch" hidden>▶ 走進街角（3D）</button>
+  <dialog aria-label="新生北路一段 7 號 · 看板街景" tabindex="-1">
+    <canvas aria-hidden="true"></canvas>
+    <header>
+      <button data-close>✕ 離開</button>
+      <button data-reset>⌖ 回到看板</button>
+    </header>
+    <aside>
+      <button data-forward aria-label="前進">↑</button>
+      <span data-node></span>
+      <button data-back aria-label="後退">↓</button>
+    </aside>
+    <p role="status">正在載入街景…</p>
+    <footer>
+      <input type="range" min="1" value="1" aria-label="選擇檔期"/>
+      <div>
+        <button data-prev aria-label="上一檔">←</button>
+        <strong aria-live="polite" aria-atomic="true"></strong>
+        <small data-note hidden></small>
+        <button data-next aria-label="下一檔">→</button>
+        <button data-photo>看實拍</button>
+        <a hidden>看案例 ↗</a>
+      </div>
+    </footer>
+    <dialog aria-label="當時實拍">
+      <img alt=""/>
+      <div><button>✕ 回街景</button><a hidden>看案例 ↗</a></div>
+    </dialog>
+  </dialog>
+</kanban-explorer>
+<script>
+  const HASH='street-3d', RETRY='kanban-explorer-retry';
+  customElements.define('kanban-explorer', class extends HTMLElement {
+    dispose?:()=>void;
+    disconnectedCallback(){this.dispose?.()}
+    connectedCallback(){
+      const button = this.querySelector('button')!;
+      const dialog = this.querySelector('dialog')!;
+      const status = dialog.querySelector('p')!;
+      const test = document.createElement('canvas').getContext('webgl2');
+      if(!test) return;
+      test.getExtension('WEBGL_lose_context')?.loseContext();
+      button.hidden=false;
+      let session:AbortController|undefined;
+      const close = ()=>{
+        session?.abort();
+        session=undefined;
+        dialog.querySelector('dialog')!.close();
+        dialog.close();
+        if(button.isConnected)button.focus({preventScroll:true});
+      };
+      this.dispose=()=>{if(session)close()};
+      dialog.querySelector<HTMLButtonElement>('[data-close]')!.onclick=close;
+      dialog.oncancel=e=>{e.preventDefault();close()};
+      button.onclick=async()=>{
+        const controller=session=new AbortController();
+        const {signal}=controller;
+        const fail=(reason:string)=>{
+          if(signal.aborted)return;
+          status.hidden=false;
+          status.textContent=`3D 載入失敗（${reason}），請重新整理頁面`;
+          setTimeout(()=>{if(!signal.aborted)close()},2400);
+        };
+        status.hidden=false;
+        status.textContent='正在載入街景…';
+        dialog.dataset.loading='true';
+        dialog.showModal();
+        dialog.focus();
+        let createExplorer:typeof import('../scripts/kanban/scene').createExplorer;
+        try{
+          ({createExplorer}=await import('../scripts/kanban/scene'));
+        }catch(error){
+          console.error(error);
+          // Usually a stale page after a redeploy: the hashed chunk it points at is gone.
+          // Reload once and reopen the 3D view automatically.
+          if(!sessionStorage.getItem(RETRY)){
+            sessionStorage.setItem(RETRY,'1');
+            location.hash=HASH;
+            location.reload();
+            return;
+          }
+          sessionStorage.removeItem(RETRY);
+          fail('程式下載失敗');
+          return;
+        }
+        sessionStorage.removeItem(RETRY);
+        if(signal.aborted)return;
+        try{
+          // Fresh canvas per session (the old context is force-lost on close);
+          // copy attributes so Astro's scoped styles (data-astro-cid-*) still apply.
+          const old=dialog.querySelector('canvas')!;
+          const canvas=document.createElement('canvas');
+          for(const a of old.attributes)canvas.setAttribute(a.name,a.value);
+          old.replaceWith(canvas);
+          canvas.addEventListener('webglcontextlost',()=>fail('WebGL 中斷'),{signal});
+          createExplorer(dialog,canvas,signal);
+          delete dialog.dataset.loading;
+        }catch(error){ console.error(error); fail('WebGL 初始化失敗') }
+      };
+      // Deep link / post-reload reopen: /works/#street-3d
+      if(location.hash==='#'+HASH){
+        history.replaceState(null,'',location.pathname+location.search);
+        button.click();
+      }
+    }
+  });
+</script>
+<style>
+  :global(html:has(kanban-explorer dialog[open])), :global(body:has(kanban-explorer dialog[open])){overflow:hidden;overscroll-behavior:none}
+  dialog{width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--color-bg);color:var(--color-fg);overflow:hidden;font-size:14px}
+  canvas{width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  button,a{background:var(--color-surface);border:1px solid var(--color-line);border-radius:99px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;touch-action:manipulation;user-select:none}
+  a:not([hidden]){display:grid;place-items:center;background:var(--color-accent);color:var(--color-bg);font-weight:700}
+  button:hover,.launch,strong{color:var(--color-accent);border-color:var(--color-accent)}
+  .launch{min-height:38px;padding:0 16px;font-size:.875rem;background:transparent}
+  button:disabled{opacity:.4}
+  header,aside,footer,p,dialog dialog div{position:absolute;left:50%;transform:translateX(-50%)}
+  header,aside,div{display:flex;align-items:center;justify-content:center;gap:10px}
+  header{top:max(12px,env(safe-area-inset-top));justify-content:space-between;width:95%}
+  aside,footer,p{border-radius:24px;background:color-mix(in srgb,var(--color-bg) 88%,transparent);white-space:nowrap}
+  aside{top:max(12px,env(safe-area-inset-top))}
+  footer,dialog dialog div{bottom:max(14px,env(safe-area-inset-bottom));padding:6px 10px}
+  footer{width:min(96%,560px)}
+  input{width:100%;height:28px;accent-color:var(--color-accent);cursor:pointer}
+  [data-note]{border:1px solid var(--color-line);border-radius:1rem;padding:3px 7px;color:var(--color-accent)}
+  @media(max-width:520px){[data-note]{position:absolute;bottom:100%;background:var(--color-bg)}}
+  strong{font-variant-numeric:tabular-nums}
+  p{bottom:125px;padding:8px 14px;pointer-events:none}
+  [data-loading] :is(aside,footer,[data-reset]){visibility:hidden}
+  dialog dialog{overflow:auto}
+  dialog dialog div{position:fixed}
+  img.zoomed{max-width:none;width:200%;height:auto;cursor:zoom-out}
+  img{cursor:zoom-in;width:100%;height:calc(100% - 88px);object-fit:contain}
+  @media(max-width:650px){
+    aside{top:72px}
+    dialog{font-size:12px}
+    div{gap:4px}
+    button,a{padding:0 7px}
+    footer{padding:5px}
+    p{white-space:normal;text-align:center;width:max-content;max-width:95%}
+  }
+  @media(max-height:500px){
+    footer{bottom:2px;padding:0 6px}
+    input{height:18px}
+    p{bottom:76px}
+    aside{top:12px}
+  }
+</style>

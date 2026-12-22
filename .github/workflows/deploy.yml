@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # 只在主站 repo 部署；預覽 repo（portfolio-preview）改跑 deploy-preview.yml
+    if: github.repository == 'lilandrewchen/lilandrewchen.github.io'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

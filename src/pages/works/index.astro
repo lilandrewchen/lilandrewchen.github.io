@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import WorkCard from "../../components/WorkCard.astro";
+import KanbanExplorer from "../../components/KanbanExplorer.astro";
 import { getCollection } from "astro:content";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -111,6 +112,7 @@ const sections = [
                   更多看板案例 →
                 </a>
               )}
+              {section.id === "billboard" && <KanbanExplorer />}
               {section.youtubeUrl && (
                 <a
                   href={section.youtubeUrl}
