@@ -12,8 +12,10 @@ permissions:
   pages: write
   id-token: write
 
+# 與 deploy.yml 分開的 group：兩支在同一個 repo 都會被觸發，
+# 共用 "pages" 會讓被 skip 的主站 workflow 把這支取消掉。
 concurrency:
-  group: pages
+  group: pages-preview
   cancel-in-progress: true
 
 jobs:
