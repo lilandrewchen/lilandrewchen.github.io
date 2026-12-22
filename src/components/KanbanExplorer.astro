@@ -99,7 +99,7 @@
           delete dialog.dataset.loading;
         }catch(error){ console.error(error); fail('WebGL 初始化失敗') }
       };
-      // Deep link / post-reload reopen: /works/#street-3d
+      // Deep link / post-reload reopen: /works/kanban-gallery/#street-3d
       if(location.hash==='#'+HASH){
         history.replaceState(history.state,'',location.pathname+location.search);
         button.click();

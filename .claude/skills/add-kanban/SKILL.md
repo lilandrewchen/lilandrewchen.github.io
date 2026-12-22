@@ -94,7 +94,7 @@ npm run build
 npm run dev
 ```
 
-打開 `http://localhost:4321/works/#street-3d`，把檔期滑桿拉到新的那一檔：
+打開 `http://localhost:4321/works/kanban-gallery/#street-3d`，把檔期滑桿拉到新的那一檔：
 
 - 看板貼在正確位置，沒有歪斜或變形。
 - 「看實拍」開的是新照片；有案例時「看案例」連到正確頁面。

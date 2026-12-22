@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import KanbanExplorer from "../../components/KanbanExplorer.astro";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -56,7 +57,10 @@ const images = [
       ← 回作品列表
     </a>
 
-    <h1 class="h-display mt-8">看板作品集</h1>
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <h1 class="h-display">看板作品集</h1>
+      <KanbanExplorer />
+    </div>
 
     <div class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {images.map((filename) => {
@@ -104,31 +108,37 @@ const images = [
 </BaseLayout>
 
 <script>
-  const lightbox = document.getElementById("lightbox")!;
-  const lbImg = document.getElementById("lightbox-img") as HTMLImageElement;
-  const lbCaption = document.getElementById("lightbox-caption")!;
-  const lbClose = document.getElementById("lightbox-close")!;
+  function closeLightbox() {
+    const lightbox = document.getElementById("lightbox");
+    if (!lightbox) return;
+    lightbox.classList.add("hidden");
+    lightbox.classList.remove("flex");
+    (document.getElementById("lightbox-img") as HTMLImageElement).src = "";
+  }
 
-  document.querySelectorAll<HTMLButtonElement>(".gallery-item").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      lbImg.src = btn.dataset.src!;
-      lbImg.alt = btn.dataset.caption!;
-      lbCaption.textContent = btn.dataset.caption!;
-      lightbox.classList.remove("hidden");
-      lightbox.classList.add("flex");
+  // ClientRouter 換頁後 DOM 會換新，每次進到這頁都要重新綁定。
+  document.addEventListener("astro:page-load", () => {
+    const lightbox = document.getElementById("lightbox");
+    if (!lightbox) return;
+    const lbImg = document.getElementById("lightbox-img") as HTMLImageElement;
+    const lbCaption = document.getElementById("lightbox-caption")!;
+
+    document.querySelectorAll<HTMLButtonElement>(".gallery-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lbImg.src = btn.dataset.src!;
+        lbImg.alt = btn.dataset.caption!;
+        lbCaption.textContent = btn.dataset.caption!;
+        lightbox.classList.remove("hidden");
+        lightbox.classList.add("flex");
+      });
+    });
+
+    document.getElementById("lightbox-close")!.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
     });
   });
 
-  function closeLightbox() {
-    lightbox.classList.add("hidden");
-    lightbox.classList.remove("flex");
-    lbImg.src = "";
-  }
-
-  lbClose.addEventListener("click", closeLightbox);
-  lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeLightbox();
   });
