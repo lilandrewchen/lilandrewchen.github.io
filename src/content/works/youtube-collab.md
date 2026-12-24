@@ -10,7 +10,7 @@ coverImage: "/images/works/influencer-collab/kuromu-1.jpg"
 summary: "針對台灣 Vtuber 圈建立標準化分潤合作機制，累積 60+ 位深度合作，單案達成千萬銷售額，形成創作者圈「情趣用品界 Surfshark」口碑。"
 kpis:
   - label: "聯名商品營收"
-    value: "1,600萬+"
+    value: "1,300萬+"
   - label: "Vtuber合作對象"
     value: "60+"
 tools: []
@@ -175,7 +175,7 @@ setGallery:
 ## 成果回顧
 
 - 累積 **60+ 位 Vtuber** 合作
-- 最高單案聯名商品累積 **1,600 萬+ 營收**，並延伸為長期合作關係
+- 最高單案聯名商品累積 **1,300 萬+ 營收**，並延伸為長期合作關係
 - 因合作成效與圈內擴散，逐漸形成「情趣用品界 Surfshark」之創作者圈口碑
 
 ## 代表合作案例
